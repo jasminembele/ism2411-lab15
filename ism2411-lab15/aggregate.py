@@ -3,8 +3,13 @@ import pandas as pd
 import matplotlib.pyplot as plt  
 import seaborn as sns
 
+ # Self-Assessment:
+ # 1. I think they'd be able to easily state the key findings as the charts are well labelled and visually appealing.
+ # 2. For graph 1, the South drove $605,455 in revenue which is 26.5% above the regional average, $470,759. In graph 2, december peaked at $299,684 in revenue which is 26.5% above monthly average $157,883. Graph 3, the median order was $145 and the mean is $409 meaning small numbers of large orders inflate the average.
+ # 3. The difficult things for me is the graphs.
 
 # Exercise 1
+# Which region brings in the most revenue?
 df = pd.read_csv("data/clean_sales.csv", parse_dates=["order_date"])
 
 print(df.head())
@@ -24,9 +29,6 @@ by_region["aov"] = by_region["revenue"] / by_region["order_id"] # calculating av
 
 print(by_region.sort_values("aov", ascending=False))
 
-
-# Exercise 2
-
 by_region = (df.groupby("region")['revenue'].sum().reset_index()
              .sort_values('revenue', ascending=False))
 
@@ -40,6 +42,9 @@ plt.ylabel('Revenue ($)')
 plt.tight_layout()
 plt.savefig("charts/q1_revenue_by_region.png", dpi=150)
 plt.show()
+
+# Exercise 2
+# What months does the revnue peak/dip?
 
 top = by_region.iloc[0]
 print(f"Top region: {top['region']} is top reion with revenue of ${top['revenue']:.2f}")
@@ -63,6 +68,7 @@ pct_above = (peak["revenue"] - average) / average * 100
 print(f"Peak month: {month_names[int(peak['month'])-1]}, {pct_above:.1f}% above the monthly average.")
 
 # Exercise 3
+# What do typical orders look like?
 
 plt.figure(figsize=(10,5))
 plt.hist(df["revenue"], bins=20, color="#f8b3de", edgecolor="black")
@@ -79,17 +85,10 @@ skew = df["revenue"].skew()
 print(f"Median: ${median:.2f}")
 print(f"Mean: ${mean:.2f}")
 
-if skew > 0:
-    print("The distribution is right-skewed, larger orders are pulling the mean up."
-          "an analyst should use median to describe the typical order size.")
-elif skew < -0.5:
-    print("The distribution is left-skewed, smaller orders are pulling the mean down."
-          "an analyst should use median to describe the typical order size.")
-else:
-    print("The distribution is approximately symmetric, mean and median are similar."
-          "an analyst can use the mean to describe the typical order size.")
+# Distribution is right-skewed, larger orders are pulling the mean up. An analyst should use median to describe the typical order size.
 
 # Exercise 4:
+# When are the best/worst months for each region?
 
 region_month = (df.pivot_table(index="region", columns="month", values="revenue", aggfunc="sum", fill_value=0)).reindex(columns=range(1,13))
 region_month.columns = month_names
@@ -106,10 +105,11 @@ plt.show()
 # Heatmap compares revenue across regions and months, allowing analysts to identify seasonal trends and regional performance.
 
 # Exercise 5:
+# It provides a smoothed version of the histogram, showing the underlying distribution of order sizes. The KDE helps to visualize the shape of the data and identify patterns that may not be immediately apparent from the histogram alone.
 
 plt.figure(figsize=(10,5))
 sns.histplot(data=df, x="revenue", bins=20, kde=True, color="#f8b3de")
-plt.title("Distribution of Order Sizes")
+plt.title("Distribution of Order Sizes (Seaborn)")
 plt.xlabel("Revenue ($)")
 plt.ylabel("Number of Orders")
 plt.tight_layout()
